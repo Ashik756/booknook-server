@@ -73,7 +73,25 @@ app.post("/books", async (req, res) => {
 })
 
 //Edit books
+app.patch("/books/id:", async (req, res) => {
+    const filter = { _id: new ObjectId(req.params.id) };
+    const book = await booksCollection.findOne(filter);
+    if (!book) return res.status(404).send({ message: "Book not found" });
 
+    const { title, author, category, image, description, totalCopies } = req.body;
+    const update = { title, author, category, image, description };
+
+    Object.keys(update).forEach((key) => update[key] === undefined && delete update[key]);
+
+    if (totalCopies !== undefined) {
+        const total = Number(totalCopies);
+        update.totalCopies = total;
+        update.availableCopies = Math.max(0, book.availableCopies + total - book.totalCopies);
+    }
+
+    const result = await booksCollection.updateOne(filter, { $set: update });
+    res.send(result);
+})
 
 connectToMongoDB();
 app.listen(port, () => {
