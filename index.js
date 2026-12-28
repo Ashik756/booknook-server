@@ -73,7 +73,7 @@ app.post("/books", async (req, res) => {
 })
 
 //Edit books
-app.patch("/books/id:", async (req, res) => {
+app.patch("/books/:id", async (req, res) => {
     const filter = { _id: new ObjectId(req.params.id) };
     const book = await booksCollection.findOne(filter);
     if (!book) return res.status(404).send({ message: "Book not found" });
@@ -92,6 +92,12 @@ app.patch("/books/id:", async (req, res) => {
     const result = await booksCollection.updateOne(filter, { $set: update });
     res.send(result);
 })
+
+//Delete books 
+app.delete("/books/:id", async (req, res) => {
+  const result = await booksCollection.deleteOne({ _id: new ObjectId(req.params.id) });
+  res.send(result);
+});
 
 connectToMongoDB();
 app.listen(port, () => {
