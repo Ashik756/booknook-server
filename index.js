@@ -43,7 +43,7 @@ app.get("/books", async (req, res) => {
     res.send(await books.find(query).sort({ createdAt: -1 }).limit(Number(limit) || 0).toArray());
 });
 
-app.get("/books/:id", async (req, res) => {
+app.get("/books/:id", verifyToken, async (req, res) => {
     const book = await books.findOne({ _id: new ObjectId(req.params.id) });
     if (!book) return res.status(404).send({ message: "Book not found" });
     res.send(book);
