@@ -52,9 +52,9 @@ app.get("/books", async (req, res) => {
 })
 
 // Get book details by id
-app.get("/books", async (req, res) => {
+app.get("/books/:id", async (req, res) => {
     const book = await booksCollection.findOne({ _id: new ObjectId(req.params.id) });
-    if (!book) return res.send.status(404).send({ message: "Book not found" });
+    if (!book) return res.status(404).send({ message: "Book not found" });
     res.send(book);
 })
 
