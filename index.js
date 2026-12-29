@@ -88,13 +88,14 @@ app.delete("/books/:id", verifyToken, async (req, res) => {
 });
 
 app.post("/borrows", verifyToken, async (req, res) => {
+    const { bookId } = req.body;
+    if (!ObjectId.isValid(bookId)) return res.status(400).send({ message: "Invalid id" });
+    const userEmail = req.user.email;
+
     const own = await books.findOne({ _id: new ObjectId(bookId), addedByEmail: userEmail });
     if (own) {
         return res.status(403).send({ message: "You cannot borrow your own book" });
     }
-    const { bookId } = req.body;
-    if (!ObjectId.isValid(bookId)) return res.status(400).send({ message: "Invalid id" });
-    const userEmail = req.user.email;
 
     if (await borrows.findOne({ bookId, userEmail })) {
         return res.status(409).send({ message: "You already borrowed this book" });
